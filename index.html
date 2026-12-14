@@ -112,6 +112,8 @@ body {
 		<script>
 // GitHub web upload limit (25MB) workaround: index.wasm / index.pck are split
 // into .part1/.part2 files; reassemble them here before the engine loads.
+// cache:'no-cache' forces revalidation so an updated build is not masked
+// by the browser HTTP cache (GitHub Pages sends max-age=600).
 (function () {
 	const origFetch = window.fetch.bind(window);
 	const splitFiles = {
@@ -127,7 +129,7 @@ body {
 		const buffers = [];
 		let total = 0;
 		for (const part of splitFiles[name]) {
-			const response = await origFetch(part);
+			const response = await origFetch(part, { cache: 'no-cache' });
 			if (!response.ok) {
 				throw new Error('Failed loading file ' + part);
 			}
